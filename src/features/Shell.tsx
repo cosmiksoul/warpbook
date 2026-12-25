@@ -1,3 +1,5 @@
+import { CourseBar } from '../course/CourseBar'
+import type { Assignment } from '../course/lesson'
 import { useCallback, useRef, useState } from 'react'
 import { useSession } from '../state/session'
 import type { DuckDBClient } from '../db/duckdbClient'
@@ -12,7 +14,7 @@ import { WelcomeScreen } from '../components/WelcomeScreen'
 import { AboutModal } from '../components/AboutModal'
 import { SamplesModal } from '../components/SamplesModal'
 
-export function Shell({ client }: { client: DuckDBClient }) {
+export function Shell({ client, task }: { client: DuckDBClient; task?: Assignment }) {
   const [aboutOpen, setAboutOpen] = useState(false)
   const [samplesOpen, setSamplesOpen] = useState(false)
   const closeAbout = useCallback(() => setAboutOpen(false), [])
@@ -81,12 +83,15 @@ export function Shell({ client }: { client: DuckDBClient }) {
           <button className="about-btn" title="о warpbook" aria-label="о warpbook" onClick={() => setAboutOpen(true)}>?</button>
           <span className="engine-tag">duckdb-wasm 1.5.4</span>
           <span className="pill-local">● local</span>
-          <button className="reset-btn" onClick={handleReset}>
-            Reset
-          </button>
+          {task ? (
+            <button className="reset-btn" onClick={() => {
+              if (confirm('Заново загрузить исходные таблицы и текст запроса? Текущие вкладки закроются.')) location.reload()
+            }}>Сначала</button>
+          ) : <button className="reset-btn" onClick={handleReset}>Reset</button>}
         </div>
       </header>
 
+      {task && mode === 'explore' && <CourseBar task={task} />}
       <div className="body">
         <Rail client={client} onFiles={handleFiles} />
         <main className="workspace">

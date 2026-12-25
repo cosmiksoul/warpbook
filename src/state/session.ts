@@ -1,3 +1,4 @@
+import { courseId, courseStorage } from '../course/entry'
 import { create } from 'zustand'
 import type { QueryResult, ResultColumn } from '../core/arrowToRows'
 import type { ColumnConfig } from '../core/schemaTypes'
@@ -60,6 +61,7 @@ export interface Tab {
   rowCount?: number // filtered match count (drives the pager)
   view?: ResultView
   window?: QueryResult | null // current page rows (paged) OR full result (raw)
+  executedSql?: string
   windowSeq?: number // latest-wins guard for async window fetches
 }
 
@@ -98,7 +100,7 @@ interface SessionState {
   renameTab: (id: string, title: string) => void
   updateTabSql: (id: string, sql: string) => void
   setTabError: (id: string, message: string) => void
-  setResultMeta: (id: string, meta: { columns: ResultColumn[]; rowCount: number; ms: number }) => void
+  setResultMeta: (id: string, meta: { columns: ResultColumn[]; rowCount: number; ms: number; sql?: string }) => void
   setRawResult: (id: string, window: QueryResult, ms: number) => void
   setWindow: (id: string, window: QueryResult | null, opts?: { rowCount?: number }) => void
   patchView: (id: string, patch: Partial<ResultView>) => void
@@ -156,7 +158,8 @@ const initial = {
   runAllSeq: 0,
 }
 
-const REPORT_KEY = 'quackbook.report'
+const REPORT_KEY = courseStorage('quackbook.report')
+const historyKey = courseStorage(HISTORY_KEY)
 
 /**
  * Load the persisted report STRUCTURE from localStorage (if any). Returns null
@@ -178,7 +181,7 @@ function loadPersistedReport(): ReportDoc | null {
 function loadPersistedHistory(): string[] {
   if (typeof localStorage === 'undefined') return []
   try {
-    return deserializeHistory(localStorage.getItem(HISTORY_KEY))
+    return deserializeHistory(localStorage.getItem(historyKey))
   } catch {
     return []
   }
@@ -193,7 +196,7 @@ export const useSession = create<SessionState>((set, get) => ({
       if (next === s.history) return {}
       if (typeof localStorage !== 'undefined') {
         try {
-          localStorage.setItem(HISTORY_KEY, serializeHistory(next))
+          localStorage.setItem(historyKey, serializeHistory(next))
         } catch {
           // ignore — storage может быть недоступен/полон
         }
@@ -299,6 +302,7 @@ export const useSession = create<SessionState>((set, get) => ({
       tabs: s.tabs.map((t) =>
         t.id === id
           ? { ...t, mode: 'paged', columns: meta.columns, rowCount: meta.rowCount,
+              ...(courseId === null ? {} : { executedSql: meta.sql, window: null }),
               view: DEFAULT_VIEW, error: null, meta: { ms: meta.ms, rows: meta.rowCount } }
           : t,
       ),

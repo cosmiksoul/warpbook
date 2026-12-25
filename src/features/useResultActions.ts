@@ -52,7 +52,7 @@ export function useResultActions(client: DuckDBClient) {
       const columns: ResultColumn[] = await client.describeTable(table)
       const rowCount = await countMatches(table, columns.map((c) => c.name))
       if (!ownsRun(tabId, seq)) return
-      useSession.getState().setResultMeta(tabId, { columns, rowCount, ms: performance.now() - t0 })
+      useSession.getState().setResultMeta(tabId, { columns, rowCount, sql, ms: performance.now() - t0 })
       await fetchWindow(tabId, seq)
     } catch (e) {
       if (ownsRun(tabId, seq)) useSession.getState().setTabError(tabId, String(e))

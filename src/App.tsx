@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getBrowserDuckDB } from './db/browserDuckDB'
 import { createClient, type DuckDBClient } from './db/duckdbClient'
+import { courseBase, courseId } from './course/entry'
+import { openAssignment, type Assignment } from './course/lesson'
 import { Shell } from './features/Shell'
 import { BootScreen } from './components/BootScreen'
 import type { BootProgress } from './core/bootProgress'
@@ -11,6 +13,7 @@ export function App() {
   const [initState, setInitState] = useState<InitState>('loading')
   const [error, setError] = useState<string | null>(null)
   const [client, setClient] = useState<DuckDBClient | null>(null)
+  const [task, setTask] = useState<Assignment>()
   const [progress, setProgress] = useState<BootProgress | null>(null)
 
   useEffect(() => {
@@ -18,9 +21,13 @@ export function App() {
     getBrowserDuckDB((loaded, total) => {
       if (!cancelled) setProgress({ loaded, total })
     })
-      .then((db) => {
+      .then(async (db) => {
         if (cancelled) return
-        setClient(createClient(db))
+        const client = createClient(db)
+        const task = courseId !== null ? await openAssignment(client, courseId) : undefined
+        if (cancelled) return
+        setTask(task)
+        setClient(client)
         setInitState('ready')
       })
       .catch((e) => {
@@ -35,6 +42,8 @@ export function App() {
 
   if (initState === 'loading') return <BootScreen progress={progress} />
   if (initState === 'error')
-    return <p className="status error boot">Ошибка инициализации: {error}</p>
-  return <Shell client={client!} />
+    return courseId === null ? <p className="status error boot">Ошибка инициализации: {error}</p>
+      : <section className="course-bar"><p>Задание не открылось. {error}</p>
+        <a href={courseBase + 'sql.html'}>К списку заданий</a> · <a href="./">Открыть Warpbook</a></section>
+  return <Shell client={client!} task={task} />
 }
