@@ -30,6 +30,7 @@ export interface Book {
   title: string
   topic: string
   minutes: number
+  checklist?: string[]
   steps: [string, string][]
   files: Source[]
   controls: Record<string, Control>
@@ -40,6 +41,14 @@ export interface Book {
 export const BookContext = createContext<Book | null>(null)
 export const library = courseBase + 'investigations/'
 export const overview = courseBase + 'practice.html#investigations'
+
+// Only detect an attempt. Judging the conclusion is the reader's job.
+export function hasAnswer(original: string, current: string) {
+  const words = (value: string) =>
+    value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
+  const template = new Set(words(original))
+  return words(current).some((word) => !template.has(word))
+}
 
 // Only change the one named, integer-valued teaching parameter. A custom
 // query that no longer has that literal stays entirely under the user's control.
@@ -65,6 +74,9 @@ export function readBook(raw: Book, key: string) {
     raw.version !== 1 ||
     !Array.isArray(raw.files) ||
     !Array.isArray(raw.steps) ||
+    (raw.checklist !== undefined &&
+      (!Array.isArray(raw.checklist) ||
+        raw.checklist.some((item) => typeof item !== 'string'))) ||
     !raw.title ||
     !raw.controls
   )

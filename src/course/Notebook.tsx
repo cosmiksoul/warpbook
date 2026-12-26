@@ -7,7 +7,7 @@ import { loadOneFile } from '../features/loadFiles'
 import { Rail } from '../features/Rail'
 import { Report } from '../features/Report'
 import { useSession } from '../state/session'
-import { BookContext, library, overview, type Book } from './book'
+import { BookContext, hasAnswer, library, overview, type Book } from './book'
 import { courseBase, investigation } from './entry'
 import { toggleCourseTheme } from './theme'
 import './notebook.css'
@@ -24,6 +24,20 @@ function completed(key: string) {
 function Completion({ book }: { book: Book }) {
   const doneKey = 'a101-wb-done-' + book.id
   const [done, setDone] = useState(() => completed(doneKey))
+  const [outside, setOutside] = useState(false)
+  const [attempted, setAttempted] = useState(false)
+  const answer = useSession((s) =>
+    s.report.blocks.find((b) => b.id === 'answer'),
+  )
+  const template = book.work.blocks.find((b) => b.id === 'answer')
+  const written =
+    answer?.type === 'text' &&
+    template?.type === 'text' &&
+    hasAnswer(template.markdown, answer.markdown)
+  const reminder =
+    answer?.type === 'text'
+      ? 'Запишите свой вывод в поле «Мой ответ» и сверьте его с разбором.'
+      : 'В отчёте нет поля «Мой ответ». Откройте сохранённый отчёт или подтвердите сверку вне блокнота.'
   // Импорт прогресса и сброс в соседней вкладке меняют только отметку.
   useEffect(() => {
     const refresh = () => setDone(completed(doneKey))
@@ -38,18 +52,63 @@ function Completion({ book }: { book: Book }) {
     }
   }, [doneKey])
   function mark() {
+    if (!done && !outside && !written) {
+      setAttempted(true)
+      const field = document.querySelector<HTMLElement>('#answer .text-block')
+      if (field) {
+        field.focus({ preventScroll: true })
+        field.scrollIntoView({ block: 'center' })
+        useSession.getState().setToast(reminder)
+      }
+      return
+    }
     try {
       if (done) localStorage.removeItem(doneKey)
       else localStorage.setItem(doneKey, '1')
       setDone(!done)
+      setOutside(false)
+      setAttempted(false)
     } catch {
       useSession.getState().setToast('Браузер не смог сохранить отметку.')
     }
   }
   return (
     <div className="lab-end">
+      <div className="lab-selfcheck">
+        <strong>Самопроверка</strong>
+        {!!book.checklist?.length && (
+          <ul>
+            {book.checklist.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
+        <a
+          href={'?course=analytics-101&case=' + book.id + '&review=1'}
+          target="_blank"
+          rel="noopener"
+        >
+          Сверить с разбором ↗
+        </a>
+        <p>
+          Проверьте вывод сами. Блокнот сохраняет отметку и не оценивает ответ.
+        </p>
+        {!done && !written && (
+          <label>
+            <input
+              type="checkbox"
+              checked={outside}
+              onChange={(event) => setOutside(event.target.checked)}
+            />
+            Я решил задачу вне блокнота и сверил ответ с разбором
+          </label>
+        )}
+        {!done && attempted && !outside && !written && (
+          <p role="alert">{reminder}</p>
+        )}
+      </div>
       <button className="lab-finish" aria-pressed={done} onClick={mark}>
-        {done ? '✓ Исследование завершено' : 'Отметить как пройденное'}
+        {done ? '✓ Пройдено · снять отметку' : 'Я сверил решение · завершить'}
       </button>
       <a href={overview}>К другим исследованиям →</a>
     </div>

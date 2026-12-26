@@ -615,6 +615,31 @@ html[data-course='analytics-101'] .notebook {
     align-items: center;
     padding: 8px 12px;
   }
+  .lab-selfcheck {
+    width: 100%;
+    font: 400 15px/1.5 var(--ui);
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+  }
+  .lab-selfcheck ul {
+    padding-left: 1.2em;
+    margin: 8px 0;
+  }
+  .lab-selfcheck p {
+    margin: 8px 0;
+  }
+  .lab-selfcheck label {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .lab-selfcheck input {
+    accent-color: var(--accent);
+  }
+  .lab-selfcheck [role='alert'] {
+    font-weight: 600;
+  }
   .lab-end .lab-finish {
     width: auto;
     margin: 0;

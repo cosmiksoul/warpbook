@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { investigationEntry } from './entry'
-import { parameter, readBook, type Book } from './book'
+import { hasAnswer, parameter, readBook, type Book } from './book'
+
+it('distinguishes an attempted answer from reformatting or clearing the prompts', () => {
+  const template = '**Мой ответ**\n\nПо районам …\n\nДо запуска я …'
+  for (const draft of [
+    template,
+    '',
+    '  … ',
+    'мой ответ',
+    'По районам... До запуска я...',
+  ])
+    expect(hasAnswer(template, draft)).toBe(false)
+  expect(hasAnswer(template, 'По районам 30 и 60')).toBe(true)
+  expect(hasAnswer(template, 'Проверю задержку загрузки')).toBe(true)
+})
 
 const book: Book = {
   id: 'help',
