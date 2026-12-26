@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { Toast } from '../components/Toast'
 import type { DuckDBClient } from '../db/duckdbClient'
@@ -13,15 +13,30 @@ import { toggleCourseTheme } from './theme'
 import './notebook.css'
 
 const review = investigation?.review
+function completed(key: string) {
+  try {
+    return localStorage.getItem(key) === '1'
+  } catch {
+    return false
+  }
+}
+
 function Completion({ book }: { book: Book }) {
   const doneKey = 'a101-wb-done-' + book.id
-  const [done, setDone] = useState(() => {
-    try {
-      return localStorage.getItem(doneKey) === '1'
-    } catch {
-      return false
+  const [done, setDone] = useState(() => completed(doneKey))
+  // Импорт прогресса и сброс в соседней вкладке меняют только отметку.
+  useEffect(() => {
+    const refresh = () => setDone(completed(doneKey))
+    const changed = (event: StorageEvent) => {
+      if (event.key === null || event.key === doneKey) refresh()
     }
-  })
+    window.addEventListener('storage', changed)
+    window.addEventListener('pageshow', refresh)
+    return () => {
+      window.removeEventListener('storage', changed)
+      window.removeEventListener('pageshow', refresh)
+    }
+  }, [doneKey])
   function mark() {
     try {
       if (done) localStorage.removeItem(doneKey)
