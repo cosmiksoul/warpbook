@@ -43,7 +43,7 @@ export function App() {
   if (initState === 'loading') return <BootScreen progress={progress} />
   if (initState === 'error')
     return courseId === null ? <p className="status error boot">Ошибка инициализации: {error}</p>
-      : <section className="course-bar"><p>Задание не открылось. {error}</p>
+      : <section className="course-bar course-error"><h1>Задание не открылось</h1><p>{error?.replace(/^Error: /, '')}</p>
         <a href={courseBase + 'sql.html'}>К списку заданий</a> · <a href="./">Открыть Warpbook</a></section>
   return <Shell client={client!} task={task} />
 }

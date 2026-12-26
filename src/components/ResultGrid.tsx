@@ -1,4 +1,6 @@
 import { memo, useRef } from 'react'
+import { isNumericType } from '../core/chartSpec'
+import { courseId } from '../course/entry'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { QueryResult } from '../core/arrowToRows'
 import { formatCell } from '../core/arrowToRows'
@@ -34,7 +36,9 @@ export const ResultGrid = memo(function ResultGrid({
     overscan: 12,
     useFlushSync: false, // React 19: silence flushSync-in-lifecycle warning
   })
-  const gridW = NUM_W + columns.length * COL_W
+  const gridW = courseId === null
+    ? NUM_W + columns.length * COL_W
+    : `max(100%, 40px + ${columns.length} * clamp(118px, 16vw, 160px))`
   const sortIndex = (name: string) => sorts.findIndex((s) => s.col === name)
 
   return (
@@ -45,7 +49,13 @@ export const ResultGrid = memo(function ResultGrid({
           const si = sortIndex(c.name)
           const dir = si >= 0 ? sorts[si].dir : null
           return (
-            <div className="grid-cell grid-th" key={c.name} style={{ width: COL_W }} title={`${c.name}: ${c.type}`}>
+            <div
+              className="grid-cell grid-th"
+              data-numeric={courseId !== null && isNumericType(c.type) ? '' : undefined}
+              key={c.name}
+              style={{ width: COL_W }}
+              title={`${c.name}: ${c.type}`}
+            >
               <span
                 className={onToggleSort ? 'th-label' : 'th-label static'}
                 onClick={onToggleSort ? (e) => onToggleSort(c.name, e.shiftKey) : undefined}
@@ -85,7 +95,8 @@ export const ResultGrid = memo(function ResultGrid({
                     key={c.name}
                     style={{
                       width: COL_W,
-                      textAlign: typeof v === 'number' || typeof v === 'bigint' ? 'right' : 'left',
+                      textAlign: (courseId !== null && isNumericType(c.type)) ||
+                        typeof v === 'number' || typeof v === 'bigint' ? 'right' : 'left',
                     }}
                   >
                     {formatCell(v, c.type)}

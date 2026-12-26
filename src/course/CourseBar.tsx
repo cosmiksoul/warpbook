@@ -1,11 +1,15 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useSession } from '../state/session'
 import { courseBase } from './entry'
 import { grade, type Assignment } from './lesson'
-import './course.css'
+import { Icon } from '../components/Icon'
 
 export function CourseBar({ task }: { task: Assignment }) {
-  const { lesson, next } = task
+  const { lesson, next, position, total } = task
+  const [help, setHelp] = useState<'hint' | 'solution' | null>(null)
+  useEffect(() => {
+    document.title = lesson.title + ' · SQL в Warpbook · Аналитика 101'
+  }, [lesson.title])
   const tab = useSession((s) => s.tabs.find((t) => t.id === s.activeTabId))
   const view = tab?.view
   const filtered =
@@ -32,42 +36,80 @@ export function CourseBar({ task }: { task: Assignment }) {
     }
   }, [ok, lesson.id])
 
+  const feedback =
+    result?.text ??
+    (tab?.error
+      ? 'Исправьте ошибку запроса.'
+      : filtered
+        ? 'Для проверки откройте первую страницу без фильтров и сортировки.'
+        : tab?.executedSql && !current
+          ? 'Запустите изменённый запрос для проверки.'
+          : '')
+
   return (
     <section className="course-bar" aria-label="Задание курса">
       <div className="course-links">
-        <a href={courseBase + 'sql.html?task=' + lesson.id}>← Аналитика 101</a>
-        <strong>{lesson.title}</strong>
-        {next ? (
-          <a
-            className="course-next"
-            href={'?course=analytics-101&task=' + next}
-          >
-            Следующее →
+        <div className="course-step">
+          <a href={courseBase + 'sql.html?task=' + lesson.id}>
+            <Icon name="back" />
+            Все задания
           </a>
-        ) : (
-          <a className="course-next" href={courseBase + 'cases.html'}>
-            К кейсам →
-          </a>
-        )}
+          <span>
+            Задание {position} из {total}
+          </span>
+        </div>
+        <h1>
+          <strong>{lesson.title}</strong>
+        </h1>
+        <p className="course-prompt">{lesson.prompt}</p>
+        <a
+          className="course-next"
+          href={
+            next
+              ? '?course=analytics-101&task=' + next
+              : courseBase + 'cases.html'
+          }
+        >
+          {next ? 'Следующее' : 'К кейсам'} <Icon name="arrow" />
+        </a>
       </div>
-      <p>{lesson.prompt}</p>
       <div className="course-actions">
-        <details>
-          <summary>Подсказка</summary>
-          <p>{lesson.hint}</p>
-        </details>
-        <details>
-          <summary>Решение</summary>
-          <pre>{lesson.solution}</pre>
-        </details>
-        <span role="status" className={ok ? 'solved' : result ? 'retry' : ''}>
-          {result?.text ??
-            (tab?.error
-              ? 'Исправьте ошибку запроса.'
-              : filtered
-                ? 'Сбросьте фильтры и сортировку таблицы для проверки.'
-                : 'Запустите запрос целиком для проверки.')}
-        </span>
+        <div
+          className="course-tools"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setHelp(null)
+          }}
+        >
+          <button
+            aria-controls="course-help"
+            aria-expanded={help === 'hint'}
+            onClick={() => setHelp(help === 'hint' ? null : 'hint')}
+          >
+            <Icon name="hint" size={18} />
+            Подсказка
+          </button>
+          <button
+            aria-controls="course-help"
+            aria-expanded={help === 'solution'}
+            onClick={() => setHelp(help === 'solution' ? null : 'solution')}
+          >
+            <Icon name="code" size={18} />
+            Решение
+          </button>
+          <a className="course-jump" href="#tables">
+            Таблицы ↓
+          </a>
+        </div>
+        <div id="course-help" hidden={!help}>
+          {help === 'solution' ? <pre>{lesson.solution}</pre> : lesson.hint}
+        </div>
+        <div
+          role="status"
+          className={ok ? 'solved' : result || tab?.error ? 'retry' : ''}
+        >
+          {ok && <Icon name="check" size={18} />}
+          {feedback}
+        </div>
       </div>
     </section>
   )

@@ -1,3 +1,4 @@
+import { courseId, courseBase } from '../course/entry'
 import { Icon } from './Icon'
 import { DitherSwirl } from './DitherSwirl'
 import { bootPercent, bootSegments, formatMb, type BootProgress } from '../core/bootProgress'
@@ -15,11 +16,12 @@ export function BootScreen({ progress }: { progress: BootProgress | null }) {
   const lit = bootSegments(pct, SEG_COUNT)
   return (
     <div className="boot-screen">
-      <DitherSwirl />
-      <div className="stage-veil" aria-hidden="true" />
+      {courseId === null && <><DitherSwirl /><div className="stage-veil" aria-hidden="true" /></>}
       <div className="boot-terminal">
-        <span className="logo boot-logo"><Icon name="logo" size={22} /> warpbook</span>
-        <div className="boot-line">Запуск движка DuckDB-WASM</div>
+        {courseId === null
+          ? <span className="logo boot-logo"><Icon name="logo" size={22} /> warpbook</span>
+          : <span className="logo boot-logo"><img src={courseBase + 'design/logo.svg'} width="30" alt="" /> Аналитика 101</span>}
+        <div className="boot-line">{courseId === null ? 'Запуск движка DuckDB-WASM' : 'Открываем задание в Warpbook…'}</div>
         <div
           className={'boot-segs' + (lit === null ? ' indeterminate' : '')}
           role="progressbar"

@@ -1,11 +1,20 @@
 import type { ReactNode } from 'react'
 
 type IconName =
+  | 'moon' | 'sun' | 'reset' | 'hint' | 'code' | 'check' | 'arrow' | 'back'
   | 'logo' | 'explore' | 'report' | 'play' | 'pin' | 'types' | 'profile' | 'table'
 
 // logo is rendered separately (dithered ring, MARK_DOTS below); these are stroke glyphs.
 const PATHS: Record<Exclude<IconName, 'logo'>, ReactNode> = {
   // simple, recognizable stroke glyphs (Lucide-ish), 24x24 viewBox
+  moon: <path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z" />,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>,
+  reset: <path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.4 7" />,
+  hint: <path d="M9 17c0-4-4-4-4-8a7 7 0 0 1 14 0c0 4-4 4-4 8ZM10 21h4" />,
+  code: <path d="m7 6-5 6 5 6M17 6l5 6-5 6M14 3l-4 18" />,
+  check: <path d="m4 12 5 5L20 6" />,
+  arrow: <path d="M3 12h18m-7-7 7 7-7 7" />,
+  back: <path d="M21 12H3m7-7-7 7 7 7" />,
   explore: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>,
   report: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
   play: <path d="M6 4l14 8-14 8z" />,

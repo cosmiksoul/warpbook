@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ChartSpec } from '../core/chartSpec'
+import { courseId } from '../course/entry'
 import { plotFigure } from './plotFigure'
 
 interface Props {
@@ -12,7 +13,9 @@ export function Chart({ spec, rows }: Props) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const fig = plotFigure(spec, rows, { background: 'transparent', color: '#6f97a2' })
+    const fig = plotFigure(spec, rows, courseId === null
+      ? { background: 'transparent', color: '#6f97a2' }
+      : { background: 'transparent', color: 'var(--text-dim)', series: 'var(--accent)' })
     el.replaceChildren(fig)
     return () => fig.remove() // avoid leaking SVG nodes
   }, [spec, rows])

@@ -25,6 +25,8 @@ export interface Workbook {
 }
 export interface Assignment {
   lesson: Lesson
+  position: number
+  total: number
   next?: string
 }
 
@@ -40,7 +42,12 @@ export function assignment(book: Workbook, id: string): Assignment {
   ) {
     throw new Error('В текущей версии курса такого задания нет.')
   }
-  return { lesson, next: book.tasks[idx + 1]?.id }
+  return {
+    lesson,
+    position: idx + 1,
+    total: book.tasks.length,
+    next: book.tasks[idx + 1]?.id,
+  }
 }
 
 export async function openAssignment(

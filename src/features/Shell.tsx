@@ -1,3 +1,5 @@
+import { courseBase } from '../course/entry'
+import { toggleCourseTheme } from '../course/theme'
 import { CourseBar } from '../course/CourseBar'
 import type { Assignment } from '../course/lesson'
 import { useCallback, useRef, useState } from 'react'
@@ -70,31 +72,48 @@ export function Shell({ client, task }: { client: DuckDBClient; task?: Assignmen
   return (
     <div className="shell">
       <header className="topbar">
-        <span className="logo"><Icon name="logo" size={18} /> warpbook</span>
+        {task ? (
+          <div className="course-brand">
+            <a className="logo" href={courseBase}>
+              <img src={courseBase + 'design/logo.svg'} width="30" height="28" alt="" />
+              Аналитика 101
+            </a>
+            <span>Практика · SQL в Warpbook</span>
+          </div>
+        ) : <span className="logo"><Icon name="logo" size={18} /> warpbook</span>}
         <nav className="mode-toggle">
           <button className={mode === 'explore' ? 'on' : ''} aria-pressed={mode === 'explore'} onClick={() => setMode('explore')}>
-            исследование
+            {task ? 'Запросы' : 'исследование'}
           </button>
           <button className={mode === 'report' ? 'on' : ''} aria-pressed={mode === 'report'} onClick={() => setMode('report')}>
-            отчёт
+            {task ? 'Отчёт' : 'отчёт'}
           </button>
         </nav>
         <div className="topbar-right">
           <button className="about-btn" title="о warpbook" aria-label="о warpbook" onClick={() => setAboutOpen(true)}>?</button>
-          <span className="engine-tag">duckdb-wasm 1.5.4</span>
-          <span className="pill-local">● local</span>
           {task ? (
-            <button className="reset-btn" onClick={() => {
-              if (confirm('Заново загрузить исходные таблицы и текст запроса? Текущие вкладки закроются.')) location.reload()
-            }}>Сначала</button>
-          ) : <button className="reset-btn" onClick={handleReset}>Reset</button>}
+            <>
+              <button className="course-theme" aria-label="Переключить тему" title="Переключить тему" onClick={toggleCourseTheme}>
+                <Icon name="moon" size={19} /><Icon name="sun" size={19} />
+              </button>
+              <button className="reset-btn" title="Начать заново" aria-label="Начать заново" onClick={() => {
+                if (confirm('Заново загрузить исходные таблицы и текст запроса? Текущие вкладки закроются.')) location.reload()
+              }}><Icon name="reset" /><span>Начать заново</span></button>
+            </>
+          ) : (
+            <>
+              <span className="engine-tag">duckdb-wasm 1.5.4</span>
+              <span className="pill-local">● local</span>
+              <button className="reset-btn" onClick={handleReset}>Reset</button>
+            </>
+          )}
         </div>
       </header>
 
       {task && mode === 'explore' && <CourseBar task={task} />}
       <div className="body">
         <Rail client={client} onFiles={handleFiles} />
-        <main className="workspace">
+        <main className="workspace" id={task ? 'workspace' : undefined}>
           {mode === 'explore' ? (
             datasets.length === 0 && !welcomeDismissed ? (
               <WelcomeScreen client={client} />
@@ -107,8 +126,17 @@ export function Shell({ client, task }: { client: DuckDBClient; task?: Assignmen
         </main>
       </div>
       <footer className="statusline">
-        <span>engine <b className="sl-ok">ready</b></span>
-        <span className="sl-right">MIT · v1</span>
+        {task ? (
+          <>
+            <span className="course-local">Данные обрабатываются в браузере</span>
+            <span className="sl-right">Warpbook · DuckDB-WASM 1.5.4</span>
+          </>
+        ) : (
+          <>
+            <span>engine <b className="sl-ok">ready</b></span>
+            <span className="sl-right">MIT · v1</span>
+          </>
+        )}
       </footer>
       <Toast />
       {aboutOpen && <AboutModal onClose={closeAbout} onOpenSamples={openSamples} />}

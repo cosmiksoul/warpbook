@@ -38,7 +38,16 @@ describe('курс', () => {
       tasks: [task, { ...task, id: 'other' }],
       packs: { checks: {} },
     }
-    expect(assignment(book, 'pairs').next).toBe('other')
+    expect(assignment(book, 'pairs')).toMatchObject({
+      position: 1,
+      total: 2,
+      next: 'other',
+    })
+    expect(assignment(book, 'other')).toMatchObject({
+      position: 2,
+      total: 2,
+      next: undefined,
+    })
     expect(() => assignment(book, 'absent')).toThrow()
     expect(() => assignment({ ...book, version: 2 }, 'pairs')).toThrow()
   })

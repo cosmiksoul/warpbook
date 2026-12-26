@@ -1,3 +1,4 @@
+import { courseId } from '../course/entry'
 import { useRef, useState } from 'react'
 
 interface Props {
@@ -47,7 +48,7 @@ export function CsvDropzone({ onFiles, disabled }: Props) {
         hidden
         onChange={(e) => pick(e.target.files)}
       />
-      Перетащи CSV / Parquet (можно несколько) или кликни
+      {courseId === null ? 'Перетащи CSV / Parquet (можно несколько) или кликни' : '＋ Добавить CSV или Parquet'}
     </div>
   )
 }

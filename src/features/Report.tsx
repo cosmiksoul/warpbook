@@ -1,5 +1,6 @@
 import { useRef, type ChangeEvent } from 'react'
 import type { DuckDBClient } from '../db/duckdbClient'
+import { courseId } from '../course/entry'
 import { useSession } from '../state/session'
 import { TextBlockView } from '../components/TextBlockView'
 import { WidgetBlockView } from '../components/WidgetBlockView'
@@ -114,7 +115,9 @@ export function Report({ client }: { client: DuckDBClient }) {
 
       {report.blocks.length === 0 ? (
         <div className="report-stub">
-          Закрепи результат в Исследовании (📌) или добавь текстовый блок.
+          {courseId === null
+            ? 'Закрепи результат в Исследовании (📌) или добавь текстовый блок.'
+            : 'На вкладке «Запросы» нажмите «Закрепить» под редактором, чтобы добавить результат в отчёт. Здесь же можно написать новый запрос или добавить текст.'}
         </div>
       ) : (
         <div className="report-stack">

@@ -1,3 +1,5 @@
+import { courseId } from '../course/entry'
+import { CourseResult } from '../course/CourseResult'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { downloadResult } from '../features/exportResult'
 import { buildChartSpec } from '../core/chartSpec'
@@ -17,6 +19,12 @@ import type { ColumnFilter } from '../core/resultQuery'
 import { DEFAULT_VIEW, CHART_CAP, buildWhere, buildOrderBy, buildEffectiveSql, cycleSort } from '../core/resultQuery'
 import { resultTempName, quoteIdent } from '../core/sql'
 import { arrowToRows, type QueryResult } from '../core/arrowToRows'
+
+function rowCount(count: number) {
+  if (courseId === null) return `${count} строк`
+  const form = new Intl.PluralRules('ru').select(count)
+  return `${count} ${form === 'one' ? 'строка' : form === 'few' ? 'строки' : 'строк'}`
+}
 
 function filterLabel(f: ColumnFilter): string {
   if (f.type === 'text') return `${f.col} ${f.op} «${f.value}»`
@@ -144,7 +152,7 @@ export function ResultPanel({ meta, error, tabId, sql, client }: Props) {
         <span className="panel-title">Результат</span>
         {meta && (
           <span className="panel-meta">
-            {meta.rows} строк · {meta.ms.toFixed(1)} мс
+            {rowCount(meta.rows)} · {meta.ms.toFixed(1)} мс
           </span>
         )}
         {(display || (view === 'profile' && profileTarget?.kind === 'source')) && (
@@ -156,7 +164,7 @@ export function ResultPanel({ meta, error, tabId, sql, client }: Props) {
               title={display ? '' : 'нет результата — запусти запрос'}
               onClick={() => setView('table')}
             >
-              таблица
+              {courseId === null ? 'таблица' : 'Таблица'}
             </button>
             <button
               className={view === 'chart' ? 'on' : ''}
@@ -165,7 +173,7 @@ export function ResultPanel({ meta, error, tabId, sql, client }: Props) {
               title={!display ? 'нет результата — запусти запрос' : spec ? '' : 'нет числовой колонки для графика'}
               onClick={() => setView('chart')}
             >
-              график
+              {courseId === null ? 'график' : 'График'}
             </button>
             <button
               className={view === 'profile' ? 'on' : ''}
@@ -178,7 +186,7 @@ export function ResultPanel({ meta, error, tabId, sql, client }: Props) {
                 void profileResult(tabId)
               }}
             >
-              профиль
+              {courseId === null ? 'профиль' : 'Профиль'}
             </button>
           </div>
         )}
@@ -204,7 +212,7 @@ export function ResultPanel({ meta, error, tabId, sql, client }: Props) {
               setToast('закреплено в отчёт')
             }}
           >
-            <Icon name="pin" /> закрепить
+            <Icon name="pin" /> {courseId === null ? 'закрепить' : 'Закрепить'}
           </button>
         )}
         {display && (
@@ -223,7 +231,7 @@ export function ResultPanel({ meta, error, tabId, sql, client }: Props) {
               setMartErr(null)
             }}
           >
-            + витрина
+            {courseId === null ? '+ витрина' : '+ Витрина'}
           </button>
         )}
         {tab?.mode === 'paged' && (resultView.sorts.length > 0 || resultView.filters.length > 0 || resultView.search) && (
@@ -242,7 +250,7 @@ export function ResultPanel({ meta, error, tabId, sql, client }: Props) {
         {tab?.mode === 'paged' && (
           <input
             className="result-search"
-            placeholder="поиск по всем колонкам…"
+            placeholder={courseId === null ? 'поиск по всем колонкам…' : 'Поиск по всем столбцам…'}
             value={searchDraft}
             onChange={(e) => setSearchDraft(e.target.value)}
           />
@@ -340,7 +348,8 @@ export function ResultPanel({ meta, error, tabId, sql, client }: Props) {
         />
       )}
       {view !== 'profile' && !error && !display && (
-        <p className="result-empty">Запусти запрос (⌘↵), чтобы увидеть строки.</p>
+        courseId !== null ? <CourseResult /> :
+          <p className="result-empty">Запусти запрос (⌘↵), чтобы увидеть строки.</p>
       )}
       {filterCol && tab?.columns && (
         <ColumnFilterPopover

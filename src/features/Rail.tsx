@@ -1,3 +1,4 @@
+import { courseId } from '../course/entry'
 import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { useSession, type Dataset } from '../state/session'
 import { detectReferencedTables, detectUsedColumns } from '../core/pruning'
@@ -125,9 +126,11 @@ export function Rail({
 
   return (
     <>
-      <aside className="rail" style={{ '--rail-w': `${railW}px` } as CSSProperties}>
+      <aside className="rail" id={courseId !== null ? 'tables' : undefined} style={{ '--rail-w': `${railW}px` } as CSSProperties}>
         <CsvDropzone onFiles={onFiles} />
-      <div className="rail-section-label">Источники</div>
+      <div className="rail-section-label">
+        {courseId === null ? 'Источники' : <>Таблицы <a className="course-jump" href="#workspace">К редактору ↑</a></>}
+      </div>
       <ul className="sources">
         {sources.map((d) => (
           <li className={shown.has(d.table) ? 'source-row active' : 'source-row'} key={d.table}>
@@ -232,7 +235,7 @@ export function Rail({
                     }}
                     title="сбросить схему к исходным VARCHAR-типам"
                   >
-                    сброс
+                    {courseId === null ? 'сброс' : 'Сбросить типы'}
                   </button>
                 )}
                 {canType && (
@@ -241,7 +244,7 @@ export function Rail({
                     onClick={() => void applyInferred(ds.table)}
                     title="типизировать все колонки по инференсу одним кликом"
                   >
-                    <Icon name="types" /> типы
+                    <Icon name="types" /> {courseId === null ? 'типы' : 'Подобрать типы'}
                   </button>
                 )}
               </span>
@@ -319,7 +322,7 @@ export function Rail({
                 }}
                 title="посмотреть распределения колонок источника"
               >
-                <Icon name="profile" /> профиль источника
+                <Icon name="profile" /> {courseId === null ? 'профиль источника' : 'Профиль таблицы'}
               </button>
               <button
                 className="profbtn profbtn-auto"
@@ -327,14 +330,14 @@ export function Rail({
                 onClick={() => void profileToReport(ds.table)}
                 title="черновик отчёта из профиля: null-карта, распределения, топ значений"
               >
-                <Icon name="pin" /> автопрофиль-отчёт
+                <Icon name="pin" /> {courseId === null ? 'автопрофиль-отчёт' : 'Добавить профиль в отчёт'}
               </button>
             </div>
           </div>
         )
       })}
       {shownDatasets.length > 0 && (
-        <p className="rail-note">▸ подсвечены колонки, которые читает запрос</p>
+        <p className="rail-note">{courseId === null ? '▸ подсвечены колонки, которые читает запрос' : 'Выделены столбцы из запроса.'}</p>
       )}
       </aside>
       <div

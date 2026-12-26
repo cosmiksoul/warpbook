@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { courseId } from '../course/entry'
 import { EditorState, Prec, Compartment } from '@codemirror/state'
 import {
   EditorView,
@@ -12,17 +13,17 @@ import { syntaxHighlighting, HighlightStyle } from '@codemirror/language'
 import { tags as t } from '@lezer/highlight'
 import { autocompletion, completionKeymap, completionStatus } from '@codemirror/autocomplete'
 
-// SQL token colors, tuned to the cyan-console terminal palette (index.css tokens).
+// The default terminal palette stays intact when no course theme is active.
 const qbHighlight = HighlightStyle.define([
-  { tag: t.keyword, color: '#22d3ee', fontWeight: '500' },
-  { tag: [t.typeName, t.typeOperator], color: '#5fe0ea' },
-  { tag: [t.string, t.special(t.string)], color: '#e0b64a' },
-  { tag: [t.number, t.integer, t.float], color: '#e849c4' },
-  { tag: [t.bool, t.null, t.atom], color: '#ff5c72' },
-  { tag: t.function(t.variableName), color: '#8ad6ff' },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: '#5d818b', fontStyle: 'italic' },
-  { tag: [t.operator, t.compareOperator, t.logicOperator, t.arithmeticOperator], color: '#6f97a2' },
-  { tag: [t.punctuation, t.separator, t.paren, t.bracket], color: '#6f97a2' },
+  { tag: t.keyword, color: 'var(--sql-keyword, #22d3ee)', fontWeight: '500' },
+  { tag: [t.typeName, t.typeOperator], color: 'var(--sql-type, #5fe0ea)' },
+  { tag: [t.string, t.special(t.string)], color: 'var(--sql-string, #e0b64a)' },
+  { tag: [t.number, t.integer, t.float], color: 'var(--sql-number, #e849c4)' },
+  { tag: [t.bool, t.null, t.atom], color: 'var(--sql-literal, #ff5c72)' },
+  { tag: t.function(t.variableName), color: 'var(--sql-function, #8ad6ff)' },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: 'var(--sql-comment, #5d818b)', fontStyle: 'italic' },
+  { tag: [t.operator, t.compareOperator, t.logicOperator, t.arithmeticOperator], color: 'var(--sql-operator, #6f97a2)' },
+  { tag: [t.punctuation, t.separator, t.paren, t.bracket], color: 'var(--sql-operator, #6f97a2)' },
 ])
 
 // Dark editor chrome (gutter/cursor/selection/active line) matching the theme.
@@ -79,12 +80,14 @@ export function SqlEditor({ value, onChange, onRun, schema, history, compact, hi
   // Drag-resizable height via the bottom handle — a much bigger target than the
   // native 16px corner grip. Default 168px (compact cells: fixed 120, no handle);
   // per-tab (SqlEditor is keyed by tab id in Explore, so it resets on tab switch).
-  const [height, setHeight] = useState(compact ? 120 : 168)
+  const [height, setHeight] = useState<number | undefined>(
+    compact ? 120 : courseId === null ? 168 : undefined,
+  )
   function startResize(e: ReactPointerEvent<HTMLDivElement>) {
     e.preventDefault()
     const bar = e.currentTarget
     const startY = e.clientY
-    const startH = host.current?.offsetHeight ?? height
+    const startH = host.current?.offsetHeight ?? height ?? 168
     bar.setPointerCapture(e.pointerId)
     const onMove = (ev: PointerEvent) => {
       if (ev.buttons === 0) { onUp(); return } // драг оборван без pointerup (alt-tab)
@@ -182,6 +185,7 @@ export function SqlEditor({ value, onChange, onRun, schema, history, compact, hi
       doc: value,
       extensions: [
         lineNumbers(),
+        courseId !== null ? EditorView.lineWrapping : [],
         highlightActiveLine(),
         cmHistory(),
         qbEditorTheme,

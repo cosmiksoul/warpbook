@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { courseId } from '../course/entry'
 import { useSession } from '../state/session'
 import type { DuckDBClient } from '../db/duckdbClient'
 import { useResultActions } from './useResultActions'
@@ -85,7 +86,9 @@ export function Explore({ client }: { client: DuckDBClient }) {
           </section>
         ) : (
           <div className="explore-empty">
-            Открой источник в рейле или нажми «+» для пустого запроса.
+            {courseId === null
+              ? 'Открой источник в рейле или нажми «+» для пустого запроса.'
+              : 'Выберите таблицу или нажмите «+», чтобы написать новый запрос.'}
           </div>
         )}
       </div>
@@ -94,12 +97,13 @@ export function Explore({ client }: { client: DuckDBClient }) {
 
   return (
     <div className="explore">
-      <TabStrip />
+      {courseId === null && <TabStrip />}
       <section className="query-panel">
         <header className="panel-head">
-          <span className="panel-title">Запрос</span>
+          {courseId !== null && <TabStrip />}
+          <span className="panel-title">{courseId === null ? 'Запрос' : 'SQL-запрос'}</span>
           <button className="run-btn" onClick={() => run(tab.sql)}>
-            <Icon name="play" /> запустить
+            <Icon name="play" /> {courseId === null ? 'запустить' : 'Запустить'}
           </button>
           {history.length > 0 && (
             <span className="hist-ctl" title="история запросов (или ↑/↓ в редакторе)">
