@@ -1,3 +1,5 @@
+import { investigation } from './entry'
+
 // A stack of query results in the same blue and orange as the textbook.
 export function CourseResult() {
   const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
@@ -53,7 +55,7 @@ export function CourseResult() {
             {' '}
             или <kbd>{modifier}</kbd> + <kbd>Enter</kbd>
           </span>
-          . Ответ проверим автоматически.
+          {investigation ? '. Результат можно добавить в блокнот.' : '. Ответ проверим автоматически.'}
         </p>
       </div>
     </div>

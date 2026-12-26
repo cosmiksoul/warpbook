@@ -1,6 +1,6 @@
 import { useRef, type ChangeEvent } from 'react'
 import type { DuckDBClient } from '../db/duckdbClient'
-import { courseId } from '../course/entry'
+import { courseId, investigation } from '../course/entry'
 import { useSession } from '../state/session'
 import { TextBlockView } from '../components/TextBlockView'
 import { WidgetBlockView } from '../components/WidgetBlockView'
@@ -8,7 +8,7 @@ import { RehydrationBanner } from '../components/RehydrationBanner'
 import { serializeReport, deserializeReport } from '../core/report'
 import { renderReport, downloadHtml, printHtml } from './exportReport'
 
-export function Report({ client }: { client: DuckDBClient }) {
+export function Report({ client, footer }: { client: DuckDBClient; footer?: React.ReactNode }) {
   const report = useSession((s) => s.report)
   const activeBlockId = useSession((s) => s.activeBlockId)
   const addTextBlock = useSession((s) => s.addTextBlock)
@@ -27,7 +27,7 @@ export function Report({ client }: { client: DuckDBClient }) {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'warpbook-report.json'
+    a.download = investigation ? investigation.key + (investigation.review ? '-review' : '-work') + '.json' : 'warpbook-report.json'
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 0)
   }
@@ -144,6 +144,7 @@ export function Report({ client }: { client: DuckDBClient }) {
               )}
             </div>
           ))}
+          {footer}
         </div>
       )}
     </div>

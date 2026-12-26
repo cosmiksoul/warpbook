@@ -13,6 +13,8 @@ import { SqlEditor } from './SqlEditor'
 import { ResultGrid } from './ResultGrid'
 import { ResultPager } from './ResultPager'
 import { Chart } from './Chart'
+import { investigation } from '../course/entry'
+import { Comparison, Experiment } from '../course/Experiment'
 
 interface Props {
   block: WidgetBlock
@@ -266,6 +268,7 @@ export function WidgetBlockView({ block, client }: Props) {
         </div>
       )}
 
+      <Experiment block={block} dirty={dirty} />
       <div className="view-toggle widget-view-toggle">
         <button
           className={block.vizType === 'table' ? 'on' : ''}
@@ -308,7 +311,9 @@ export function WidgetBlockView({ block, client }: Props) {
         )
       )}
       {!error && !loading && ok && block.vizType === 'table' && pageData && (
-        <>
+        investigation && rowCount > 0 && rowCount <= 10 && rowCount <= pageSize && pageData.columns.length <= 5
+          ? <Comparison data={pageData} title={block.title} />
+          : <>
           <ResultGrid result={pageData} rowOffset={(page - 1) * pageSize} sorts={NO_SORTS} />
           <ResultPager
             total={rowCount}
